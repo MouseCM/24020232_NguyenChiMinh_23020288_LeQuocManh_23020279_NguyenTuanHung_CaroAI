@@ -1,25 +1,25 @@
 """
-Test States module - Các trạng thái bàn cờ kiểm thử cho benchmark (Level 3).
+Test States module - Collection of board configurations for performance benchmarking.
 
-Chuẩn bị 6 trạng thái bàn cờ khác nhau để so sánh Minimax và Alpha-Beta:
-  1. Đầu ván (early game) - ít quân trên bàn
-  2. Giữa ván (mid game) - cân bằng, nhiều lựa chọn
-  3. AI sắp thắng (AI winning threat) - AI có 3 quân liên tiếp
-  4. Người chơi sắp thắng (must block) - AI cần chặn
-  5. Cả hai tấn công (both attacking) - tình huống phức tạp
-  6. Bàn cờ dày đặc (dense board) - nhiều quân, nhiều nhánh
+Provides 6 distinct board states to compare Minimax and Alpha-Beta algorithms:
+  1. Early Game - Very few pieces on the board.
+  2. Mid Game - Balanced state, numerous viable moves.
+  3. AI Winning Threat - AI is one move away from winning.
+  4. Must Block - Opponent is one move away from winning.
+  5. Both Attacking - Complex state where both players have active threats.
+  6. Dense Board - Heavily populated board forcing deep branch exploration.
 
-Quy ước:
-  0 = EMPTY (ô trống)
-  1 = PLAYER_X (người chơi)
-  2 = PLAYER_O (AI/máy)
+Conventions:
+  0 = EMPTY (Empty Cell)
+  1 = PLAYER_X (Human)
+  2 = PLAYER_O (AI)
 
-Bàn cờ 9x9, AI luôn đi tiếp (is_ai_turn=True).
+Assumes a 9x9 board with it currently being the AI's turn (is_ai_turn=True).
 """
 
 from game.board import EMPTY, PLAYER_X, PLAYER_O
 
-# Viết tắt cho dễ đọc
+# Abbreviations for readability
 _ = EMPTY
 X = PLAYER_X
 O = PLAYER_O
@@ -27,26 +27,25 @@ O = PLAYER_O
 
 def get_test_states():
     """
-    Trả về danh sách các trạng thái test.
+    Returns a list of test states.
     
     Returns:
-        List of dict, mỗi dict chứa:
-          - 'name': tên trạng thái
-          - 'description': mô tả chi tiết
-          - 'grid': mảng 2D trạng thái bàn cờ
-          - 'is_ai_turn': True nếu lượt AI
-          - 'expected': mô tả nước đi mong đợi
+        List of dicts, each containing:
+          - 'name': State name
+          - 'description': Detailed description of the scenario
+          - 'grid': 2D array representing the board
+          - 'is_ai_turn': True if it's the AI's turn
+          - 'expected': Description of the expected AI behavior
     """
     states = []
 
     # ============================================================
-    # Trạng thái 1: Đầu ván (Early Game)
-    # Chỉ có 2 quân trên bàn cờ - X đánh giữa, O đánh cạnh
-    # AI cần chọn vị trí chiến lược
+    # State 1: Early Game
+    # Only 2 pieces on the board. AI must choose a strong strategic position.
     # ============================================================
     states.append({
-        'name': 'Trạng thái 1: Đầu ván',
-        'description': 'Ít quân trên bàn cờ (2 quân). AI cần chọn vị trí chiến lược gần trung tâm.',
+        'name': 'State 1: Early Game',
+        'description': 'Very few pieces (2). AI must select a strategic position near the center.',
         'grid': [
             [_, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _],
@@ -59,16 +58,16 @@ def get_test_states():
             [_, _, _, _, _, _, _, _, _],
         ],
         'is_ai_turn': True,
-        'expected': 'AI nên đánh gần trung tâm, tạo thế tấn công'
+        'expected': 'AI should place a piece near the center to establish presence.'
     })
 
     # ============================================================
-    # Trạng thái 2: Giữa ván (Mid Game)
-    # Khoảng 10 quân, cả hai bên đều có chuỗi ngắn
+    # State 2: Mid Game
+    # Around 10 pieces. Both sides have short chains; tactical planning required.
     # ============================================================
     states.append({
-        'name': 'Trạng thái 2: Giữa ván',
-        'description': 'Giữa ván (~10 quân). Cả hai bên có chuỗi ngắn, cần chiến thuật tốt.',
+        'name': 'State 2: Mid Game',
+        'description': 'Mid game (~10 pieces). Both sides have chains, requires good tactics.',
         'grid': [
             [_, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _],
@@ -81,16 +80,16 @@ def get_test_states():
             [_, _, _, _, _, _, _, _, _],
         ],
         'is_ai_turn': True,
-        'expected': 'AI cần phát triển chuỗi O hoặc chặn X'
+        'expected': 'AI should either develop the O chain or block the X threat.'
     })
 
     # ============================================================
-    # Trạng thái 3: AI sắp thắng (AI Winning Threat)
-    # AI có 3 quân O liên tiếp theo hàng ngang, cần đánh thêm 1 để thắng
+    # State 3: AI Winning Threat
+    # AI has 3 consecutive O pieces. Needs to recognize and execute the winning move.
     # ============================================================
     states.append({
-        'name': 'Trạng thái 3: AI sắp thắng',
-        'description': 'AI có 3 quân O liên tiếp (hàng ngang). AI cần nhận ra và đánh nước thắng.',
+        'name': 'State 3: AI Winning Threat',
+        'description': 'AI has 3 consecutive O pieces horizontally. Must strike for the win.',
         'grid': [
             [_, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _],
@@ -103,17 +102,16 @@ def get_test_states():
             [_, _, _, _, _, _, _, _, _],
         ],
         'is_ai_turn': True,
-        'expected': 'AI phải đánh (4,6) hoặc (4,2) để có 4 quân liên tiếp và thắng'
+        'expected': 'AI must play at (4,6) or (4,2) to complete 4-in-a-row and win.'
     })
 
     # ============================================================
-    # Trạng thái 4: Người chơi sắp thắng - AI cần chặn
-    # Người chơi X có 3 quân liên tiếp theo đường chéo
-    # AI phải chặn ngay hoặc sẽ thua
+    # State 4: Must Block Human Threat
+    # Human X has 3 consecutive pieces diagonally. AI must block immediately.
     # ============================================================
     states.append({
-        'name': 'Trạng thái 4: Cần chặn người chơi',
-        'description': 'Người chơi X có 3 quân liên tiếp (chéo). AI phải chặn ngay hoặc thua.',
+        'name': 'State 4: Must Block',
+        'description': 'Player X has an open 3-in-a-row diagonally. AI must block to survive.',
         'grid': [
             [_, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _],
@@ -126,16 +124,16 @@ def get_test_states():
             [_, _, _, _, _, _, _, _, _],
         ],
         'is_ai_turn': True,
-        'expected': 'AI phải chặn tại (5,5) hoặc (1,1) để ngăn X có 4 liên tiếp'
+        'expected': 'AI must block at (5,5) or (1,1) to prevent X from winning.'
     })
 
     # ============================================================
-    # Trạng thái 5: Cả hai bên tấn công (Both Attacking)
-    # Cả X và O đều có chuỗi open-2, AI cần quyết định tấn công hay phòng thủ
+    # State 5: Both Attacking
+    # Both sides possess dangerous open-2 threats. AI must weigh offense vs defense.
     # ============================================================
     states.append({
-        'name': 'Trạng thái 5: Cả hai tấn công',
-        'description': 'Cả 2 bên có chuỗi open-2. AI phải cân nhắc tấn công hay phòng thủ.',
+        'name': 'State 5: Both Attacking',
+        'description': 'Both sides have threats. AI must carefully balance offense and defense.',
         'grid': [
             [_, _, _, _, _, _, _, _, _],
             [_, _, _, _, _, _, _, _, _],
@@ -148,16 +146,16 @@ def get_test_states():
             [_, _, _, _, _, _, _, _, _],
         ],
         'is_ai_turn': True,
-        'expected': 'AI cần đánh giá tấn công (nối O) hay phòng thủ (chặn X)'
+        'expected': 'AI needs to calculate whether its offensive sequence is faster than X\'s.'
     })
 
     # ============================================================
-    # Trạng thái 6: Bàn cờ dày đặc (Dense Board)
-    # Nhiều quân, nhiều nước đi hợp lệ → thuật toán phải xét nhiều nhánh
+    # State 6: Dense Board
+    # Many pieces on board. The AI will have to navigate a complex branching factor.
     # ============================================================
     states.append({
-        'name': 'Trạng thái 6: Bàn cờ dày đặc',
-        'description': 'Nhiều quân trên bàn (~18 quân). Thuật toán phải xét nhiều nhánh.',
+        'name': 'State 6: Dense Board',
+        'description': 'Crowded board (~18 pieces). The algorithm must explore multiple deep branches.',
         'grid': [
             [_, _, _, _, _, _, _, _, _],
             [_, _, _, X, O, _, _, _, _],
@@ -170,7 +168,7 @@ def get_test_states():
             [_, _, _, _, _, _, _, _, _],
         ],
         'is_ai_turn': True,
-        'expected': 'Tình huống phức tạp, AI phải phân tích sâu'
+        'expected': 'Complex situation requiring deep analysis and heavy pruning.'
     })
 
     return states
@@ -178,16 +176,16 @@ def get_test_states():
 
 def display_test_state(state, board_class):
     """
-    Hiển thị trạng thái test ra console.
+    Prints a formatted view of the test state to the console.
     
     Args:
-        state: dict trạng thái test
-        board_class: class Board
+        state: dict containing the state data
+        board_class: Reference to the Board class
     """
     print(f"\n{'='*60}")
     print(f"  {state['name']}")
     print(f"  {state['description']}")
-    print(f"  Mong đợi: {state['expected']}")
+    print(f"  Expected: {state['expected']}")
     print(f"{'='*60}")
     
     board = board_class(len(state['grid']))

@@ -1,21 +1,9 @@
 """
-Minimax module - Thuật toán Minimax cho cờ Caro (Level 1).
+Minimax module - Standard Minimax Algorithm for Gomoku (Level 1).
 
-Thuật toán Minimax là thuật toán tìm kiếm có đối thủ cho trò chơi
-hai người, tổng bằng không. Thuật toán giả định:
-  - MAX (AI - PLAYER_O): cố gắng tối đa hóa điểm
-  - MIN (Người chơi - PLAYER_X): cố gắng tối thiểu hóa điểm
-
-Thuật toán có giới hạn độ sâu tìm kiếm. Khi đạt giới hạn, sử dụng
-hàm đánh giá trạng thái (evaluate) để ước lượng giá trị.
-
-Quy trình:
-  1. Nếu trạng thái kết thúc (thắng/thua/hòa) → trả về điểm kết thúc
-  2. Nếu đạt độ sâu giới hạn → trả về evaluate(board)
-  3. Sinh danh sách nước đi hợp lệ (smart moves)
-  4. Nếu lượt MAX → chọn nước đi có giá trị lớn nhất
-  5. Nếu lượt MIN → chọn nước đi có giá trị nhỏ nhất
-  6. Trả về nước đi tốt nhất và giá trị đánh giá
+Enhancements:
+Includes basic move ordering and beam pruning to allow depth 4-5 searches.
+This version intentionally omits Alpha-Beta pruning to serve as a baseline for comparison.
 """
 
 import sys
@@ -25,50 +13,58 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
 from game.board import PLAYER_X, PLAYER_O, EMPTY
 from game.rules import check_win
-from ai.evaluate import evaluate, SCORE_WIN
+from ai.heuristic import heuristic, quick_evaluate_move, SCORE_WIN
+
+# Beam width limits for Minimax to keep runtime manageable at higher depths
+MM_BEAM_WIDTH = {0: 20, 1: 20, 2: 18, 3: 15, 4: 12, 5: 10, 6: 8}
+MM_DEFAULT_BEAM = 15
+
+
+def _order_moves_simple(board, moves, is_maximizing):
+    """Sorts candidate moves based strictly on the fast heuristic (no TT, no Killers)."""
+    player = PLAYER_O if is_maximizing else PLAYER_X
+    scored = []
+    
+    for r, c in moves:
+        score = quick_evaluate_move(board, r, c, player)
+        scored.append((score, (r, c)))
+        
+    # Sort descending
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [m for _, m in scored]
 
 
 def minimax(board, depth, is_maximizing, stats):
-    """
-    Thuật toán Minimax đệ quy.
-    
-    Args:
-        board: đối tượng Board - trạng thái bàn cờ hiện tại
-        depth: độ sâu còn lại (giảm dần về 0)
-        is_maximizing: True nếu lượt MAX (AI), False nếu lượt MIN (người)
-        stats: dict theo dõi thống kê {'nodes_explored': int}
-        
-    Returns:
-        Giá trị đánh giá tốt nhất (int)
-    """
+    """Recursive Minimax algorithm implementation (with basic beam pruning)."""
     stats['nodes_explored'] += 1
-    
-    # Kiểm tra nước đi cuối có thắng không
+
+    # Check terminal state (win condition)
     if board.move_history:
         last_row, last_col, last_player = board.move_history[-1]
         if check_win(board, last_row, last_col, last_player):
             if last_player == PLAYER_O:
-                # AI thắng - điểm dương lớn, cộng depth để ưu tiên thắng nhanh
                 return SCORE_WIN + depth
             else:
-                # Người chơi thắng - điểm âm lớn
                 return -(SCORE_WIN + depth)
-    
-    # Kiểm tra hòa
+
+    # Check terminal state (draw condition)
     if board.is_full():
         return 0
-    
-    # Đạt giới hạn độ sâu → dùng hàm đánh giá
+
+    # Depth limit reached -> Evaluate static board state
     if depth == 0:
-        return evaluate(board)
-    
-    # Sinh danh sách nước đi thông minh
-    moves = board.get_smart_moves(radius=2)
-    if not moves:
-        return evaluate(board)
-    
+        return heuristic(board)
+
+    raw_moves = board.get_smart_moves(radius=2)
+    if not raw_moves:
+        return heuristic(board)
+
+    # Apply Move Ordering + Beam Pruning
+    moves = _order_moves_simple(board, raw_moves, is_maximizing)
+    beam = MM_BEAM_WIDTH.get(depth, MM_DEFAULT_BEAM)
+    moves = moves[:beam]
+
     if is_maximizing:
-        # Lượt AI (MAX) - chọn giá trị lớn nhất
         best_value = float('-inf')
         for row, col in moves:
             board.make_move(row, col, PLAYER_O)
@@ -77,7 +73,6 @@ def minimax(board, depth, is_maximizing, stats):
             best_value = max(best_value, value)
         return best_value
     else:
-        # Lượt người chơi (MIN) - chọn giá trị nhỏ nhất
         best_value = float('inf')
         for row, col in moves:
             board.make_move(row, col, PLAYER_X)
@@ -88,59 +83,42 @@ def minimax(board, depth, is_maximizing, stats):
 
 
 def minimax_search(board, max_depth, is_ai_turn=True):
-    """
-    Hàm chính để AI tìm nước đi tốt nhất bằng Minimax.
-    
-    Args:
-        board: đối tượng Board - trạng thái hiện tại
-        max_depth: độ sâu tìm kiếm tối đa
-        is_ai_turn: True nếu đang là lượt AI (mặc định True)
-        
-    Returns:
-        Dict chứa kết quả:
-        {
-            'best_move': (row, col),
-            'best_score': int,
-            'nodes_explored': int,
-            'depth': int,
-            'time_ms': float,
-            'algorithm': 'Minimax'
-        }
-    """
+    """Entry point for the baseline Minimax Search algorithm."""
     stats = {'nodes_explored': 0}
     start_time = time.time()
-    
-    moves = board.get_smart_moves(radius=2)
-    if not moves:
+
+    raw_moves = board.get_smart_moves(radius=2)
+    if not raw_moves:
         return None
-    
+
+    moves = _order_moves_simple(board, raw_moves, is_ai_turn)
     best_move = moves[0]
-    
+
     if is_ai_turn:
-        # AI là MAX
         best_value = float('-inf')
         for row, col in moves:
             board.make_move(row, col, PLAYER_O)
             stats['nodes_explored'] += 1
             value = minimax(board, max_depth - 1, False, stats)
             board.undo_move(row, col)
+            
             if value > best_value:
                 best_value = value
                 best_move = (row, col)
     else:
-        # Người chơi là MIN (dùng cho testing)
         best_value = float('inf')
         for row, col in moves:
             board.make_move(row, col, PLAYER_X)
             stats['nodes_explored'] += 1
             value = minimax(board, max_depth - 1, True, stats)
             board.undo_move(row, col)
+            
             if value < best_value:
                 best_value = value
                 best_move = (row, col)
-    
+
     elapsed_ms = (time.time() - start_time) * 1000
-    
+
     return {
         'best_move': best_move,
         'best_score': best_value,

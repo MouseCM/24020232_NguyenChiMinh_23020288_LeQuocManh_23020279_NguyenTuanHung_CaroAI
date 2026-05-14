@@ -1,111 +1,86 @@
-CARO AI BENCHMARK - 2026-05-12 22:36:36
-Bàn cờ 9x9, Thắng 4, Depths [1, 2, 3]
-
-Trạng thái 1: Đầu ván: Ít quân trên bàn cờ (2 quân). AI cần chọn vị trí chiến lược gần trung tâm.
-Trạng thái 2: Giữa ván: Giữa ván (~10 quân). Cả hai bên có chuỗi ngắn, cần chiến thuật tốt.
-Trạng thái 3: AI sắp thắng: AI có 3 quân O liên tiếp (hàng ngang). AI cần nhận ra và đánh nước thắng.
-Trạng thái 4: Cần chặn người chơi: Người chơi X có 3 quân liên tiếp (chéo). AI phải chặn ngay hoặc thua.
-Trạng thái 5: Cả hai tấn công: Cả 2 bên có chuỗi open-2. AI phải cân nhắc tấn công hay phòng thủ.
-Trạng thái 6: Bàn cờ dày đặc: Nhiều quân trên bàn (~18 quân). Thuật toán phải xét nhiều nhánh.
-
-============================================================================================================================================
-  BẢNG KẾT QUẢ THỰC NGHIỆM
-============================================================================================================================================
-Trạng thái                       | D | Thuật toán   | Nước đi    |       Điểm |      Nodes |       ms |    Cắt
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 1: Đầu ván            | 1 | Minimax      | (5, 4)     |        526 |         64 |      0.9 |    N/A
-                                 |   | Alpha-Beta   | (5, 4)     |        526 |         64 |      0.8 |      0
-                                 |   | → So sánh    | ✓ Cùng     |            |      ↓0.0% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 1: Đầu ván            | 2 | Minimax      | (4, 6)     |         -3 |      1,315 |     31.5 |    N/A
-                                 |   | Alpha-Beta   | (4, 6)     |         -3 |        207 |      4.1 |     29
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓84.3% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 1: Đầu ván            | 3 | Minimax      | (4, 6)     |       1094 |     56,735 |   1456.0 |    N/A
-                                 |   | Alpha-Beta   | (4, 6)     |       1094 |      2,783 |     69.8 |    154
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓95.1% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 2: Giữa ván           | 1 | Minimax      | (2, 2)     |     100000 |        112 |      1.7 |    N/A
-                                 |   | Alpha-Beta   | (2, 2)     |     100000 |        112 |      1.8 |      0
-                                 |   | → So sánh    | ✓ Cùng     |            |      ↓0.0% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 2: Giữa ván           | 2 | Minimax      | (2, 2)     |     100001 |      3,191 |    103.3 |    N/A
-                                 |   | Alpha-Beta   | (2, 2)     |     100001 |        404 |     11.6 |     53
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓87.3% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 2: Giữa ván           | 3 | Minimax      | (2, 2)     |     100002 |    175,127 |   5864.0 |    N/A
-                                 |   | Alpha-Beta   | (2, 2)     |     100002 |      6,511 |    216.2 |    264
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓96.3% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 3: AI sắp thắng       | 1 | Minimax      | (4, 6)     |     100000 |         80 |      1.1 |    N/A
-                                 |   | Alpha-Beta   | (4, 6)     |     100000 |         80 |      1.1 |      0
-                                 |   | → So sánh    | ✓ Cùng     |            |      ↓0.0% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 3: AI sắp thắng       | 2 | Minimax      | (4, 6)     |     100001 |      1,803 |     51.8 |    N/A
-                                 |   | Alpha-Beta   | (4, 6)     |     100001 |        118 |      2.1 |     38
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓93.5% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 3: AI sắp thắng       | 3 | Minimax      | (4, 6)     |     100002 |     86,445 |   2545.9 |    N/A
-                                 |   | Alpha-Beta   | (4, 6)     |     100002 |      1,956 |     58.0 |     38
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓97.7% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 4: Cần chặn người chơi | 1 | Minimax      | (5, 5)     |       -464 |        114 |      1.8 |    N/A
-                                 |   | Alpha-Beta   | (5, 5)     |       -464 |        114 |      1.7 |      0
-                                 |   | → So sánh    | ✓ Cùng     |            |      ↓0.0% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 4: Cần chặn người chơi | 2 | Minimax      | (3, 4)     |    -100000 |      3,453 |     97.7 |    N/A
-                                 |   | Alpha-Beta   | (3, 4)     |    -100000 |        708 |     17.4 |     56
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓79.5% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 4: Cần chặn người chơi | 3 | Minimax      | (3, 4)     |    -100001 |    196,823 |   6068.8 |    N/A
-                                 |   | Alpha-Beta   | (3, 4)     |    -100001 |     10,039 |    304.6 |    480
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓94.9% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 5: Cả hai tấn công    | 1 | Minimax      | (4, 2)     |       9915 |        102 |      1.6 |    N/A
-                                 |   | Alpha-Beta   | (4, 2)     |       9915 |        102 |      1.5 |      0
-                                 |   | → So sánh    | ✓ Cùng     |            |      ↓0.0% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 5: Cả hai tấn công    | 2 | Minimax      | (4, 2)     |       -193 |      2,839 |     82.9 |    N/A
-                                 |   | Alpha-Beta   | (4, 2)     |       -193 |        252 |      5.9 |     49
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓91.1% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 5: Cả hai tấn công    | 3 | Minimax      | (4, 2)     |     100000 |    155,528 |   4772.9 |    N/A
-                                 |   | Alpha-Beta   | (4, 2)     |     100000 |      4,289 |    128.1 |    147
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓97.2% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 6: Bàn cờ dày đặc     | 1 | Minimax      | (6, 2)     |     100000 |        108 |      2.2 |    N/A
-                                 |   | Alpha-Beta   | (6, 2)     |     100000 |        108 |      2.3 |      0
-                                 |   | → So sánh    | ✓ Cùng     |            |      ↓0.0% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 6: Bàn cờ dày đặc     | 2 | Minimax      | (6, 2)     |     100001 |      2,814 |    107.0 |    N/A
-                                 |   | Alpha-Beta   | (6, 2)     |     100001 |        234 |      7.4 |     49
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓91.7% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-Trạng thái 6: Bàn cờ dày đặc     | 3 | Minimax      | (6, 2)     |     100002 |    133,574 |   5494.0 |    N/A
-                                 |   | Alpha-Beta   | (6, 2)     |     100002 |      3,109 |    125.7 |    107
-                                 |   | → So sánh    | ✓ Cùng     |            |     ↓97.7% |          |       
---------------------------------------------------------------------------------------------------------------------------------------------
-
 ======================================================================
-  PHÂN TÍCH KẾT QUẢ
+  CARO AI BENCHMARK v2.0: MINIMAX vs ALPHA-BETA (Optimized)
+  Board Size 9x9 | Win Condition: 4 in-a-row | No double-open restriction
+  Optimizations: Transposition Table + Move Ordering + Iterative Deepening + Beam
 ======================================================================
 
-1. Cùng nước đi: 18/18 (100%)
+============================================================
+  State 1: Early Game
+  Very few pieces (2). AI must select a strategic position near the center.
+  Expected: AI should place a piece near the center to establish presence.
+============================================================
+<game.board.Board object at 0x10050abd0>
 
-2. Giảm nodes trung bình: 61.5% (max 97.7%, min 0.0%)
+  D=1... MM:      64n (2ms) AB:      50n (1ms) ↓21.9% ✓
+  D=2... MM:     704n (35ms) AB:     165n (8ms) ↓76.6% ✓
+  D=3... MM:   12160n (652ms) AB:     817n (47ms) ↓93.3% ✓
+  D=4... MM:  181984n (9932ms) AB:    2409n (177ms) ↓98.7% ✓
 
-3. Thời gian theo depth:
-   D=1: Minimax 1.5ms, Alpha-Beta 1.5ms
-   D=2: Minimax 79.0ms, Alpha-Beta 8.1ms
-   D=3: Minimax 4366.9ms, Alpha-Beta 150.4ms
+============================================================
+  State 2: Mid Game
+  Mid game (~10 pieces). Both sides have chains, requires good tactics.
+  Expected: AI should either develop the O chain or block the X threat.
+============================================================
+<game.board.Board object at 0x1004e3230>
 
-4. Depth lớn → nước đi tốt hơn nhưng chậm hơn (hàm mũ)
+  D=1... MM:     112n (3ms) AB:      50n (1ms) ↓55.4% ✓
+  D=2... MM:    1192n (113ms) AB:      50n (1ms) ↓95.8% ✗
+  D=3... MM:   18404n (998ms) AB:      50n (1ms) ↓99.7% ✗
+  D=4... MM:  240074n (12861ms) AB:      50n (1ms) ↓100.0% ✗
 
-5. Hàm đánh giá:
-   + Phân biệt open/half-open, ưu tiên trung tâm
-   - Chưa xét double threat, killer heuristic
+============================================================
+  State 3: AI Winning Threat
+  AI has 3 consecutive O pieces horizontally. Must strike for the win.
+  Expected: AI must play at (4,6) or (4,2) to complete 4-in-a-row and win.
+============================================================
+<game.board.Board object at 0x100509130>
 
-6. AI tốt khi: thắng ngay (TT3), chặn (TT4)
-   AI yếu khi: đầu ván depth thấp
+  D=1... MM:      80n (2ms) AB:      50n (1ms) ↓37.5% ✓
+  D=2... MM:     840n (44ms) AB:      50n (1ms) ↓94.0% ✓
+  D=3... MM:   14444n (753ms) AB:      50n (1ms) ↓99.7% ✓
+  D=4... MM:  194830n (10968ms) AB:      50n (1ms) ↓100.0% ✓
 
-7. Cải tiến: move ordering, iterative deepening, transposition table
+============================================================
+  State 4: Must Block
+  Player X has an open 3-in-a-row diagonally. AI must block to survive.
+  Expected: AI must block at (5,5) or (1,1) to prevent X from winning.
+============================================================
+<game.board.Board object at 0x1005090a0>
+
+  D=1... MM:     114n (3ms) AB:      50n (1ms) ↓56.1% ✓
+  D=2... MM:    1254n (66ms) AB:     134n (8ms) ↓89.3% ✓
+  D=3... MM:   19420n (1192ms) AB:     134n (8ms) ↓99.3% ✓
+  D=4... MM:  281303n (15479ms) AB:     134n (8ms) ↓100.0% ✓
+
+============================================================
+  State 5: Both Attacking
+  Both sides have threats. AI must carefully balance offense and defense.
+  Expected: AI needs to calculate whether its offensive sequence is faster than X's.
+============================================================
+<game.board.Board object at 0x100509670>
+
+  D=1... MM:     102n (3ms) AB:      50n (1ms) ↓51.0% ✓
+  D=2... MM:    1122n (61ms) AB:     135n (8ms) ↓88.0% ✓
+  D=3... MM:   19380n (1102ms) AB:     611n (40ms) ↓96.8% ✓
+  D=4... MM:  288357n (16562ms) AB:     611n (40ms) ↓99.8% ✓
+
+============================================================
+  State 6: Dense Board
+  Crowded board (~18 pieces). The algorithm must explore multiple deep branches.
+  Expected: Complex situation requiring deep analysis and heavy pruning.
+============================================================
+<game.board.Board object at 0x100509220>
+
+  D=1... MM:     108n (3ms) AB:      50n (1ms) ↓53.7% ✓
+  D=2... MM:    1108n (50ms) AB:      50n (1ms) ↓95.5% ✓
+  D=3... MM:   13128n (673ms) AB:      50n (1ms) ↓99.6% ✓
+  D=4... MM:  139746n (6770ms) AB:      50n (1ms) ↓100.0% ✓
+
+======================================================================
+  Legend:
+  n   : Nodes Explored (Number of board states analyzed)
+  ms  : Execution time in milliseconds
+  ↓%  : Node reduction percentage (Efficiency of Alpha-Beta pruning)
+  ✓/✗: Indicates if Alpha-Beta chose the same move as Minimax.
+       (✗ is acceptable if multiple moves share the same maximum score)
+======================================================================

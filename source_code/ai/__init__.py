@@ -1,4 +1,4 @@
 # AI module
-from .evaluate import evaluate
+from .heuristic import heuristic
 from .minimax import minimax_search
 from .alphabeta import alphabeta_search

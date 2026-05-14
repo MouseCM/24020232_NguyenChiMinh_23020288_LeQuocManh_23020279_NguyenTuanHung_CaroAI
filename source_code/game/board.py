@@ -1,211 +1,205 @@
 """
-Board module - Biểu diễn trạng thái bàn cờ Caro.
+Board module - Represents the Gomoku (Caro) board state.
 
-Bàn cờ được biểu diễn bằng mảng 2 chiều (list of lists).
-- EMPTY (0): ô trống
-- PLAYER_X (1): quân người chơi (X)
-- PLAYER_O (2): quân máy (O)
+Optimizations:
+  - Tracks neighbor cells dynamically to avoid full board scans.
+  - Zobrist hashing for efficient transposition table support.
+  - O(1) smart move generation using cached neighbors.
 """
 
-import copy
+import random
 
-# Hằng số biểu diễn trạng thái ô
+# Cell states
 EMPTY = 0
-PLAYER_X = 1  # Người chơi
-PLAYER_O = 2  # Máy (AI)
+PLAYER_X = 1  # Human Player
+PLAYER_O = 2  # AI Player
 
-# Kích thước bàn cờ mặc định
-DEFAULT_SIZE = 10
+# Default configurations
+DEFAULT_SIZE = 9
+WIN_COUNT = 4
 
-# Số quân liên tiếp để thắng
-WIN_COUNT = 5
+# ========== Zobrist Hashing ==========
+_ZOBRIST_SEED = 42
+_rng = random.Random(_ZOBRIST_SEED)
+MAX_BOARD_SIZE = 15
+
+# Table format: ZOBRIST_TABLE[row][col][player]
+ZOBRIST_TABLE = [
+    [[_rng.getrandbits(64) for _ in range(3)] for _ in range(MAX_BOARD_SIZE)]
+    for _ in range(MAX_BOARD_SIZE)
+]
 
 
 class Board:
     """
-    Lớp biểu diễn bàn cờ Caro.
-    
-    Bàn cờ là mảng 2D kích thước size x size.
-    Hỗ trợ đặt quân, hủy nước đi (undo), kiểm tra nước đi hợp lệ,
-    sinh danh sách nước đi, và hiển thị bàn cờ.
+    Represents the Gomoku board.
+    Maintains the board state, move history, and Zobrist hash.
     """
 
     def __init__(self, size=DEFAULT_SIZE):
-        """Khởi tạo bàn cờ trống kích thước size x size."""
         self.size = size
-        # Tạo bàn cờ trống - mảng 2D toàn số 0
-        self.grid = [[EMPTY for _ in range(size)] for _ in range(size)]
-        # Lưu lịch sử nước đi để hỗ trợ undo
+        self.grid = [[EMPTY] * size for _ in range(size)]
         self.move_history = []
-        # Đếm số quân trên bàn cờ
         self.move_count = 0
 
-    def make_move(self, row, col, player):
-        """
-        Đặt quân player vào vị trí (row, col).
+        # Zobrist hash of the current state
+        self.zhash = 0
+
+        # Set of empty cells adjacent to played pieces (for smart moves)
+        self._neighbors = set()
+        # Counts how many played pieces are adjacent to an empty cell
+        self._neighbor_refs = {}
+
+    def _update_neighbors_add(self, row, col, radius=2):
+        """Adds empty neighboring cells when a piece is placed."""
+        for dr in range(-radius, radius + 1):
+            for dc in range(-radius, radius + 1):
+                if dr == 0 and dc == 0:
+                    continue
+                nr, nc = row + dr, col + dc
+                if 0 <= nr < self.size and 0 <= nc < self.size:
+                    if self.grid[nr][nc] == EMPTY:
+                        key = (nr, nc)
+                        self._neighbor_refs[key] = self._neighbor_refs.get(key, 0) + 1
+                        self._neighbors.add(key)
         
-        Args:
-            row: hàng (0-indexed)
-            col: cột (0-indexed)
-            player: PLAYER_X hoặc PLAYER_O
-            
-        Returns:
-            True nếu đặt thành công, False nếu nước đi không hợp lệ
-        """
+        # Remove the placed cell from neighbors
+        key = (row, col)
+        if key in self._neighbors:
+            self._neighbors.discard(key)
+            self._neighbor_refs.pop(key, None)
+
+    def _update_neighbors_remove(self, row, col, radius=2):
+        """Removes references to neighbors when a move is undone."""
+        for dr in range(-radius, radius + 1):
+            for dc in range(-radius, radius + 1):
+                if dr == 0 and dc == 0:
+                    continue
+                nr, nc = row + dr, col + dc
+                if 0 <= nr < self.size and 0 <= nc < self.size:
+                    key = (nr, nc)
+                    if key in self._neighbor_refs:
+                        self._neighbor_refs[key] -= 1
+                        if self._neighbor_refs[key] <= 0:
+                            self._neighbors.discard(key)
+                            del self._neighbor_refs[key]
+        
+        # Re-add the undone cell if it is still adjacent to other pieces
+        key = (row, col)
+        ref = 0
+        for dr in range(-radius, radius + 1):
+            for dc in range(-radius, radius + 1):
+                if dr == 0 and dc == 0:
+                    continue
+                nr, nc = row + dr, col + dc
+                if 0 <= nr < self.size and 0 <= nc < self.size and self.grid[nr][nc] != EMPTY:
+                    ref += 1
+        if ref > 0:
+            self._neighbor_refs[key] = ref
+            self._neighbors.add(key)
+
+    def make_move(self, row, col, player):
+        """Places a piece for the given player."""
         if not self.is_valid_move(row, col):
             return False
+        
         self.grid[row][col] = player
         self.move_history.append((row, col, player))
         self.move_count += 1
+        
+        # Update Zobrist hash
+        self.zhash ^= ZOBRIST_TABLE[row][col][player]
+        # Update cached neighbors
+        self._update_neighbors_add(row, col)
+        
         return True
 
     def undo_move(self, row, col):
-        """
-        Hủy nước đi tại vị trí (row, col) - dùng cho backtracking trong thuật toán.
-        
-        Args:
-            row: hàng
-            col: cột
-        """
+        """Reverts the move at the given position."""
+        player = self.grid[row][col]
+        if player == EMPTY:
+            return
+            
         self.grid[row][col] = EMPTY
         self.move_count -= 1
-        # Xóa nước đi cuối cùng trong lịch sử nếu khớp
+        
+        # Revert Zobrist hash using XOR
+        self.zhash ^= ZOBRIST_TABLE[row][col][player]
+        # Revert neighbors
+        self._update_neighbors_remove(row, col)
+        
         if self.move_history and self.move_history[-1][:2] == (row, col):
             self.move_history.pop()
 
     def is_valid_move(self, row, col):
-        """
-        Kiểm tra nước đi có hợp lệ không.
-        Nước đi hợp lệ khi: trong biên bàn cờ và ô đang trống.
-        
-        Args:
-            row: hàng
-            col: cột
-            
-        Returns:
-            True nếu hợp lệ
-        """
+        """Checks if a position is within bounds and empty."""
         return (0 <= row < self.size and 
                 0 <= col < self.size and 
                 self.grid[row][col] == EMPTY)
 
     def get_valid_moves(self):
-        """
-        Lấy danh sách tất cả nước đi hợp lệ (tất cả ô trống).
-        
-        Returns:
-            List các tuple (row, col)
-        """
-        moves = []
-        for r in range(self.size):
-            for c in range(self.size):
-                if self.grid[r][c] == EMPTY:
-                    moves.append((r, c))
-        return moves
+        """Returns all empty cells (fallback)."""
+        return [(r, c) for r in range(self.size) for c in range(self.size) if self.grid[r][c] == EMPTY]
 
     def get_smart_moves(self, radius=2):
         """
-        Sinh danh sách nước đi thông minh - chỉ xét các ô trống
-        nằm trong bán kính radius từ các quân đã có trên bàn cờ.
-        
-        Ý tưởng: Trong cờ Caro, nước đi tốt thường nằm gần các quân
-        đã đánh. Việc giới hạn này giúp giảm không gian tìm kiếm
-        đáng kể so với xét toàn bộ bàn cờ.
-        
-        Args:
-            radius: bán kính tìm kiếm quanh các quân đã có (mặc định 2)
-            
-        Returns:
-            List các tuple (row, col) - các nước đi tiềm năng
+        Generates candidate moves using cached neighbors.
+        Significantly faster than scanning the entire board.
         """
-        # Nếu bàn cờ trống, đánh vào giữa
         if self.move_count == 0:
             center = self.size // 2
             return [(center, center)]
 
-        candidates = set()
-        for r in range(self.size):
-            for c in range(self.size):
-                if self.grid[r][c] != EMPTY:
-                    # Xét các ô xung quanh trong bán kính
-                    for dr in range(-radius, radius + 1):
-                        for dc in range(-radius, radius + 1):
-                            nr, nc = r + dr, c + dc
-                            if (0 <= nr < self.size and 
-                                0 <= nc < self.size and 
-                                self.grid[nr][nc] == EMPTY):
-                                candidates.add((nr, nc))
+        # Filter strictly empty cells to prevent desync bugs
+        moves = [m for m in self._neighbors if self.grid[m[0]][m[1]] == EMPTY]
 
-        # Sắp xếp ưu tiên ô gần trung tâm hơn (move ordering cơ bản)
+        if not moves:
+            return self.get_valid_moves()[:20]
+
+        # Prioritize moves closer to the center
         center = self.size // 2
-        sorted_moves = sorted(candidates, 
-                             key=lambda m: abs(m[0] - center) + abs(m[1] - center))
-        return sorted_moves
+        moves.sort(key=lambda m: abs(m[0] - center) + abs(m[1] - center))
+        return moves
 
     def is_full(self):
-        """Kiểm tra bàn cờ đã đầy chưa (hòa)."""
+        """Checks if the board has no empty cells left."""
         return self.move_count >= self.size * self.size
 
-    def copy(self):
-        """Tạo bản sao sâu (deep copy) của bàn cờ."""
-        new_board = Board(self.size)
-        new_board.grid = copy.deepcopy(self.grid)
-        new_board.move_history = self.move_history.copy()
-        new_board.move_count = self.move_count
-        return new_board
-
     def get_cell(self, row, col):
-        """Lấy giá trị ô (row, col)."""
+        """Gets the value at a specific cell."""
         return self.grid[row][col]
 
     def display(self):
-        """
-        Hiển thị bàn cờ ra console.
-        X = người chơi, O = máy, . = ô trống
-        """
+        """Prints the board state to the console."""
         symbols = {EMPTY: '.', PLAYER_X: 'X', PLAYER_O: 'O'}
-        
-        # In header cột
         print("   ", end="")
         for c in range(self.size):
             print(f" {c} ", end="")
-        print()
-        
-        # In đường kẻ trên
-        print("   " + "---" * self.size)
-        
-        # In từng hàng
+        print("\n   " + "---" * self.size)
         for r in range(self.size):
             print(f" {r} |", end="")
             for c in range(self.size):
                 print(f" {symbols[self.grid[r][c]]} ", end="")
             print("|")
-        
-        # In đường kẻ dưới
         print("   " + "---" * self.size)
 
     def load_state(self, grid_data):
-        """
-        Nạp trạng thái bàn cờ từ mảng 2D cho sẵn.
-        Dùng cho benchmark/testing.
-        
-        Args:
-            grid_data: mảng 2D chứa trạng thái bàn cờ
-        """
+        """Loads a board state from a 2D array."""
         self.size = len(grid_data)
-        self.grid = copy.deepcopy(grid_data)
-        self.move_count = sum(
-            1 for r in range(self.size) 
-            for c in range(self.size) 
-            if self.grid[r][c] != EMPTY
-        )
+        self.grid = [row[:] for row in grid_data]
+        self.move_count = 0
         self.move_history = []
-
-    def __str__(self):
-        """Biểu diễn chuỗi của bàn cờ."""
-        symbols = {EMPTY: '.', PLAYER_X: 'X', PLAYER_O: 'O'}
-        lines = []
+        self.zhash = 0
+        self._neighbors.clear()
+        self._neighbor_refs.clear()
+        
+        # Rebuild state and neighbors
         for r in range(self.size):
-            line = ' '.join(symbols[self.grid[r][c]] for c in range(self.size))
-            lines.append(line)
-        return '\n'.join(lines)
+            for c in range(self.size):
+                if self.grid[r][c] != EMPTY:
+                    self.move_count += 1
+                    self.zhash ^= ZOBRIST_TABLE[r][c][self.grid[r][c]]
+                    self._update_neighbors_add(r, c)
+
+
+print(ZOBRIST_TABLE )
