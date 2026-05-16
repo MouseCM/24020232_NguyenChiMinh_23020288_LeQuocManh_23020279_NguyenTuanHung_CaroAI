@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+
+source_code/benchmark_results_optimized.txt
+source_code/benchmark_results_optimized.csv

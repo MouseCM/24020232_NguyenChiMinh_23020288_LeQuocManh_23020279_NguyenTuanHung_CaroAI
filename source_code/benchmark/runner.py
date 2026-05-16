@@ -1,120 +1,170 @@
-"""
-Benchmark Runner module - Benchmarks AI algorithms across defined states.
+"""Benchmark runner that compares Minimax and Alpha-Beta on shared test states."""
 
-Executes both Minimax and Alpha-Beta algorithms against the states defined
-in test_states.py, records the metrics (nodes explored, execution time, etc.),
-and generates a formatted comparison report.
-"""
-
-import sys
+import csv
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from game.board import Board, WIN_COUNT
-from ai.minimax import minimax_search
 from ai.alphabeta import alphabeta_search
-from benchmark.test_states import get_test_states, display_test_state
+from ai.minimax import minimax_search
+from benchmark.test_states import get_test_states
+from game.board import Board, WIN_COUNT
 
 
-def run_benchmark():
-    """
-    Executes the benchmark and writes the results to benchmark_results.txt
-    """
-    states = get_test_states()
-    output_file = os.path.join(os.path.dirname(__file__), '..', 'benchmark_results.txt')
+def _output_paths(profile):
+    """Return the text and CSV output paths for the selected profile."""
+    base_dir = os.path.dirname(__file__)
+    if profile == 'standard':
+        txt_name = 'benchmark_results.txt'
+        csv_name = 'benchmark_results.csv'
+    else:
+        txt_name = 'benchmark_results_optimized.txt'
+        csv_name = 'benchmark_results_optimized.csv'
 
-    print(f"Starting Benchmark... Results will be saved to: {output_file}")
+    return (
+        os.path.abspath(os.path.join(base_dir, '..', txt_name)),
+        os.path.abspath(os.path.join(base_dir, '..', csv_name)),
+    )
 
-    with open(output_file, 'w', encoding='utf-8') as f:
+
+def _run_algorithm(board, algorithm, depth, is_ai_turn, profile):
+    """Execute one search algorithm on one board state at one depth."""
+    if algorithm == 'minimax':
+        return minimax_search(board, depth, is_ai_turn=is_ai_turn, profile=profile)
+    return alphabeta_search(board, depth, is_ai_turn=is_ai_turn, profile=profile)
+
+
+def _format_move(move):
+    """Format a move tuple for logs and CSV output."""
+    if move is None:
+        return 'N/A'
+    return f"({move[0]}, {move[1]})"
+
+
+def run_benchmark(profile='standard', depths=None):
+    """Run the full benchmark suite and write both text and CSV outputs."""
+    if depths is None:
+        depths = [1, 2, 3]
+
+    states = get_test_states(profile=profile)
+    txt_path, csv_path = _output_paths(profile)
+
+    print(f"Running benchmark with profile={profile}, depths={depths}")
+    print(f"Text results: {txt_path}")
+    print(f"CSV results:  {csv_path}")
+
+    rows = []
+
+    with open(txt_path, 'w', encoding='utf-8') as txt_file:
         header = (
             "======================================================================\n"
-            "  CARO AI BENCHMARK v2.0: MINIMAX vs ALPHA-BETA (Optimized)\n"
+            f"  CARO AI BENCHMARK | PROFILE: {profile.upper()}\n"
             f"  Board Size 9x9 | Win Condition: {WIN_COUNT} in-a-row | No double-open restriction\n"
-            "  Optimizations: Transposition Table + Move Ordering + Iterative Deepening + Beam\n"
+            f"  Depths: {', '.join(str(depth) for depth in depths)}\n"
             "======================================================================\n"
         )
-        f.write(header)
+        txt_file.write(header)
         print(header, end="")
 
         for state in states:
-            f.write(f"\n{'='*60}\n")
-            f.write(f"  {state['name']}\n")
-            f.write(f"  {state['description']}\n")
-            f.write(f"  Expected: {state['expected']}\n")
-            f.write(f"{'='*60}\n")
+            board_view = Board(len(state['grid']))
+            board_view.load_state(state['grid'])
 
-            # Initialize a temporary board just for logging
-            tmp_board = Board(len(state['grid']))
-            tmp_board.load_state(state['grid'])
-            f.write(tmp_board.__str__() + "\n\n")
+            txt_file.write(f"\n{'=' * 72}\n")
+            txt_file.write(f"{state['name']} | official={state['official']}\n")
+            txt_file.write(f"{state['description']}\n")
+            txt_file.write(f"Expected: {state['expected']}\n")
+            txt_file.write(f"{'-' * 72}\n")
+            txt_file.write(board_view.to_text() + "\n")
+            txt_file.write(f"{'-' * 72}\n")
 
-            display_test_state(state, Board)
+            print(f"\n{state['name']} ({'official' if state['official'] else 'demo'})")
+            print(state['description'])
 
-            max_depth = 4  # Standard benchmark depth limits
-
-            for depth in range(1, max_depth + 1):
-                msg_depth = f"  D={depth}..."
-                print(msg_depth, end=" ", flush=True)
-                f.write(msg_depth)
-
-                # Initialize independent boards for fair comparison
+            for depth in depths:
+                # Use fresh board instances so each algorithm sees the same state.
                 board_mm = Board(len(state['grid']))
                 board_mm.load_state(state['grid'])
-                
+                mm_result = _run_algorithm(board_mm, 'minimax', depth, state['is_ai_turn'], profile)
+
                 board_ab = Board(len(state['grid']))
                 board_ab.load_state(state['grid'])
+                ab_result = _run_algorithm(board_ab, 'alphabeta', depth, state['is_ai_turn'], profile)
 
-                # Run Minimax
-                mm_result = minimax_search(board_mm, depth, state['is_ai_turn'])
-                if mm_result:
-                    mm_info = f" MM: {mm_result['nodes_explored']:7}n ({mm_result['time_ms']:.0f}ms)"
-                else:
-                    mm_info = " MM: Skipped"
-                
-                print(mm_info, end=" ", flush=True)
-                f.write(mm_info)
-
-                # Run Alpha-Beta
-                ab_result = alphabeta_search(board_ab, depth, state['is_ai_turn'])
-                if ab_result:
-                    ab_info = f" AB: {ab_result['nodes_explored']:7}n ({ab_result['time_ms']:.0f}ms)"
-                else:
-                    ab_info = " AB: Skipped"
-
-                print(ab_info, end=" ", flush=True)
-                f.write(ab_info)
-
-                # Evaluate Performance
+                same_move = False
+                reduction = 0.0
                 if mm_result and ab_result:
-                    reduction = 0
-                    if mm_result['nodes_explored'] > 0:
-                        reduction = (1 - ab_result['nodes_explored'] / mm_result['nodes_explored']) * 100
-                    
                     same_move = mm_result['best_move'] == ab_result['best_move']
-                    match_str = "✓" if same_move else "✗"
-                    
-                    perf_info = f" \u2193{reduction:.1f}% {match_str}"
-                    print(perf_info)
-                    f.write(perf_info + "\n")
-                else:
-                    print()
-                    f.write("\n")
+                    if mm_result['nodes_explored'] > 0:
+                        reduction = (1 - (ab_result['nodes_explored'] / mm_result['nodes_explored'])) * 100
 
-        footer = (
-            "\n======================================================================\n"
-            "  Legend:\n"
-            "  n   : Nodes Explored (Number of board states analyzed)\n"
-            "  ms  : Execution time in milliseconds\n"
-            "  ↓%  : Node reduction percentage (Efficiency of Alpha-Beta pruning)\n"
-            "  ✓/✗: Indicates if Alpha-Beta chose the same move as Minimax.\n"
-            "       (✗ is acceptable if multiple moves share the same maximum score)\n"
-            "======================================================================\n"
+                result_pairs = [
+                    ('minimax', mm_result, True, 0.0),
+                    ('alphabeta', ab_result, same_move, reduction),
+                ]
+
+                text_line = (
+                    f"Depth {depth}: "
+                    f"MM move={_format_move(mm_result['best_move'])} score={mm_result['best_score']} "
+                    f"nodes={mm_result['nodes_explored']} time={mm_result['time_ms']:.2f}ms | "
+                    f"AB move={_format_move(ab_result['best_move'])} score={ab_result['best_score']} "
+                    f"nodes={ab_result['nodes_explored']} time={ab_result['time_ms']:.2f}ms "
+                    f"same_move={same_move} reduction={reduction:.2f}%"
+                )
+                txt_file.write(text_line + "\n")
+                print(text_line)
+
+                for algorithm, result, match_value, reduction_value in result_pairs:
+                    rows.append(
+                        {
+                            'state_id': state['id'],
+                            'state_name': state['name'],
+                            'official': state['official'],
+                            'description': state['description'],
+                            'depth': depth,
+                            'algorithm': result['algorithm'],
+                            'profile': result['profile'],
+                            'best_move': _format_move(result['best_move']),
+                            'best_score': result['best_score'],
+                            'nodes_explored': result['nodes_explored'],
+                            'time_ms': result['time_ms'],
+                            'depth_requested': result['depth_requested'],
+                            'depth_reached': result['depth_reached'],
+                            'pruned': result.get('pruned', 0),
+                            'tt_hits': result.get('tt_hits', 0),
+                            'same_move_as_minimax': match_value,
+                            'node_reduction_pct': round(reduction_value, 2),
+                        }
+                    )
+
+    with open(csv_path, 'w', encoding='utf-8', newline='') as csv_file:
+        writer = csv.DictWriter(
+            csv_file,
+            fieldnames=[
+                'state_id',
+                'state_name',
+                'official',
+                'description',
+                'depth',
+                'algorithm',
+                'profile',
+                'best_move',
+                'best_score',
+                'nodes_explored',
+                'time_ms',
+                'depth_requested',
+                'depth_reached',
+                'pruned',
+                'tt_hits',
+                'same_move_as_minimax',
+                'node_reduction_pct',
+            ],
         )
-        f.write(footer)
-        print(footer)
+        writer.writeheader()
+        writer.writerows(rows)
 
-    print("Benchmark completed successfully.")
+    print("\nBenchmark completed successfully.")
 
 
 if __name__ == '__main__':

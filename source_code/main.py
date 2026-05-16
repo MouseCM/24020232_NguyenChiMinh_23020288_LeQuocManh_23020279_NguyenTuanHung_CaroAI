@@ -1,54 +1,114 @@
 """
-Caro AI - Gomoku game between Human and AI (v2.0 Optimized).
+Application entry point for the Caro AI project.
 
-Algorithms: Minimax and Alpha-Beta Pruning (Optimized with Transposition Tables,
-Move Ordering, Iterative Deepening, and Beam Pruning).
-Board Size 9x9, Win condition: 4 in-a-row.
+The script exposes three workflows:
+  - GUI play mode
+  - console play mode
+  - benchmark mode
 
-Usage:
-  python3 main.py              # Launch GUI (Graphical User Interface)
-  python3 main.py --benchmark  # Run performance benchmarks
-  python3 main.py --console    # Launch Console (CLI) mode
-
-Authors:
-  - 24020232 - Nguyen Chi Minh
-  - 23020288 - Le Quoc Manh
-  - 23020279 - Nguyen Tuan Hung
+It also lets the caller choose between the rubric-aligned `standard`
+profile and the richer `optimized` profile.
 """
 
-import sys
+import argparse
 import os
+import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from ai.alphabeta import alphabeta_search
+from ai.minimax import minimax_search
 
-def run_console():
-    """Console mode - Play via the command line."""
-    from game.board import Board, PLAYER_X, PLAYER_O, EMPTY
+DEFAULT_DEPTH = 4
+DEFAULT_PROFILE = 'standard'
+
+
+def run_search(board, algorithm, depth, profile, is_ai_turn=True):
+    """Dispatch a search request to the selected AI algorithm."""
+    if algorithm == 'minimax':
+        return minimax_search(board, depth, is_ai_turn=is_ai_turn, profile=profile)
+    if algorithm == 'alphabeta':
+        return alphabeta_search(board, depth, is_ai_turn=is_ai_turn, profile=profile)
+    raise ValueError(f"Unsupported algorithm: {algorithm}")
+
+
+def parse_depths(depths_text):
+    """Convert a comma-separated depth string into a validated integer list."""
+    if not depths_text:
+        return [1, 2, 3]
+
+    depths = []
+    for token in depths_text.split(','):
+        token = token.strip()
+        if not token:
+            continue
+
+        value = int(token)
+        if value < 1:
+            raise ValueError("Depth values must be >= 1")
+        depths.append(value)
+
+    if not depths:
+        raise ValueError("At least one benchmark depth is required")
+
+    return depths
+
+
+def build_parser():
+    """Create the command-line parser shared by all entry modes."""
+    parser = argparse.ArgumentParser(description="Play or benchmark the Caro AI project.")
+    parser.add_argument('--console', action='store_true', help='Run the console game.')
+    parser.add_argument('--benchmark', action='store_true', help='Run benchmark mode.')
+    parser.add_argument(
+        '--profile',
+        choices=['standard', 'optimized'],
+        default=DEFAULT_PROFILE,
+        help='Search profile to use.',
+    )
+    parser.add_argument(
+        '--depth',
+        type=int,
+        default=DEFAULT_DEPTH,
+        help='Search depth for GUI or console mode.',
+    )
+    parser.add_argument(
+        '--depths',
+        default='1,2,3',
+        help='Comma-separated benchmark depths, for example 1,2,3,4.',
+    )
+    return parser
+
+
+def run_console(depth, profile):
+    """Run the text-based game loop for users who prefer the terminal."""
+    from game.board import Board, PLAYER_O, PLAYER_X
     from game.rules import check_game_over
-    from ai.minimax import minimax_search
-    from ai.alphabeta import alphabeta_search
 
-    print("\n" + "=" * 55)
-    print("  CARO AI v2.0 - Console Mode (Optimized)")
+    print("\n" + "=" * 60)
+    print("  CARO AI - Console Mode")
     print("  9x9 Board | Win Condition: 4-in-a-row")
-    print("=" * 55)
+    print(f"  Default profile: {profile} | Default depth: {depth}")
+    print("=" * 60)
 
     print("\nSelect AI Algorithm:")
     print("  1. Minimax")
-    print("  2. Alpha-Beta Pruning (Recommended)")
-    algo_choice = input("Choice (1/2): ").strip()
-    use_alphabeta = algo_choice != '1'
+    print("  2. Alpha-Beta")
+    algo_choice = input("Choice (1/2, default 2): ").strip()
+    algorithm = 'minimax' if algo_choice == '1' else 'alphabeta'
 
-    depth_str = input("Search Depth (1-6, default 4): ").strip()
-    try:
-        depth = int(depth_str)
-        depth = max(1, min(6, depth))
-    except ValueError:
-        depth = 4
+    profile_choice = input(f"Profile [standard/optimized] (default {profile}): ").strip().lower()
+    if profile_choice in {'standard', 'optimized'}:
+        profile = profile_choice
 
-    algo_name = "Alpha-Beta" if use_alphabeta else "Minimax"
-    print(f"\nAlgorithm: {algo_name} | Depth: {depth}")
+    depth_choice = input(f"Search Depth (default {depth}): ").strip()
+    if depth_choice:
+        try:
+            depth = max(1, int(depth_choice))
+        except ValueError:
+            print("Invalid depth. Using default value.")
+
+    algo_name = "Alpha-Beta" if algorithm == 'alphabeta' else "Minimax"
+    print(f"\nAlgorithm: {algo_name} | Profile: {profile} | Depth: {depth}")
     print("Player: X | AI: O")
     print("Input move format: row,col (Example: 4,4)")
     print("Enter 'q' to quit\n")
@@ -61,11 +121,11 @@ def run_console():
         game_over, winner = check_game_over(board)
         if game_over:
             if winner == PLAYER_X:
-                print("\n★ Player Wins!")
+                print("\nPlayer wins.")
             elif winner == PLAYER_O:
-                print("\n★ AI Wins!")
+                print("\nAI wins.")
             else:
-                print("\n★ Draw!")
+                print("\nDraw.")
             break
 
         if current == PLAYER_X:
@@ -73,47 +133,64 @@ def run_console():
             if move_input.lower() == 'q':
                 print("Exiting game.")
                 break
+
             try:
-                parts = move_input.split(',')
-                r, c = int(parts[0]), int(parts[1])
-                if not board.make_move(r, c, PLAYER_X):
-                    print("Invalid move! Try again.")
+                row_text, col_text = move_input.split(',', 1)
+                row, col = int(row_text), int(col_text)
+                if not board.make_move(row, col, PLAYER_X):
+                    print("Invalid move. Try again.")
                     continue
                 current = PLAYER_O
-            except (ValueError, IndexError):
-                print("Invalid format! Enter: row,col")
+            except ValueError:
+                print("Invalid format. Enter row,col")
         else:
-            print(f"\nAI is thinking ({algo_name}, depth={depth})...")
-            if use_alphabeta:
-                result = alphabeta_search(board, depth)
-            else:
-                result = minimax_search(board, depth)
+            # Keep console and GUI behavior aligned by using the same dispatcher.
+            print(f"\nAI is thinking ({algo_name}, profile={profile}, depth={depth})...")
+            result = run_search(board, algorithm, depth, profile, is_ai_turn=True)
+            if result is None:
+                print("No valid moves remain.")
+                break
 
             row, col = result['best_move']
             board.make_move(row, col, PLAYER_O)
-
             print(f"  AI placed: ({row}, {col})")
             print(f"  Eval Score: {result['best_score']}")
             print(f"  Nodes Explored: {result['nodes_explored']:,}")
             print(f"  Time: {result['time_ms']:.0f}ms")
-            if 'pruned' in result:
+            print(f"  Depth Reached: {result['depth_reached']}/{result['depth_requested']}")
+            if result.get('pruned'):
                 print(f"  Branches Pruned: {result['pruned']:,}")
-            if 'tt_hits' in result:
+            if result.get('tt_hits'):
                 print(f"  TT Cache Hits: {result['tt_hits']:,}")
-
             current = PLAYER_X
 
 
 def main():
-    """Main entry point."""
-    if '--benchmark' in sys.argv:
+    """Parse CLI arguments and launch the requested application mode."""
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if args.depth < 1:
+        parser.error("--depth must be >= 1")
+
+    try:
+        benchmark_depths = parse_depths(args.depths)
+    except ValueError as exc:
+        parser.error(str(exc))
+
+    if args.benchmark:
         from benchmark.runner import run_benchmark
-        run_benchmark()
-    elif '--console' in sys.argv:
-        run_console()
-    else:
-        from ui.gui import run_gui
-        run_gui()
+
+        run_benchmark(profile=args.profile, depths=benchmark_depths)
+        return
+
+    if args.console:
+        run_console(args.depth, args.profile)
+        return
+
+    from ui.gui import run_gui
+
+    run_gui(profile=args.profile, depth=args.depth)
 
 
 if __name__ == '__main__':

@@ -1,86 +1,137 @@
 ======================================================================
-  CARO AI BENCHMARK v2.0: MINIMAX vs ALPHA-BETA (Optimized)
+  CARO AI BENCHMARK | PROFILE: STANDARD
   Board Size 9x9 | Win Condition: 4 in-a-row | No double-open restriction
-  Optimizations: Transposition Table + Move Ordering + Iterative Deepening + Beam
+  Depths: 1, 2, 3
 ======================================================================
 
-============================================================
-  State 1: Early Game
-  Very few pieces (2). AI must select a strategic position near the center.
-  Expected: AI should place a piece near the center to establish presence.
-============================================================
-<game.board.Board object at 0x10050abd0>
+========================================================================
+State 1: Opening | official=True
+Early game with only two stones on the board.
+Expected: AI should choose a central developing move.
+------------------------------------------------------------------------
+    0  1  2  3  4  5  6  7  8 
+   ---------------------------
+ 0 | .  .  .  .  .  .  .  .  . |
+ 1 | .  .  .  .  .  .  .  .  . |
+ 2 | .  .  .  .  .  .  .  .  . |
+ 3 | .  .  .  .  .  .  .  .  . |
+ 4 | .  .  .  .  X  .  .  .  . |
+ 5 | .  .  .  .  .  O  .  .  . |
+ 6 | .  .  .  .  .  .  .  .  . |
+ 7 | .  .  .  .  .  .  .  .  . |
+ 8 | .  .  .  .  .  .  .  .  . |
+   ---------------------------
+------------------------------------------------------------------------
+Depth 1: MM move=(5, 4) score=316 nodes=32 time=1.61ms | AB move=(5, 4) score=316 nodes=32 time=1.43ms same_move=True reduction=0.00%
+Depth 2: MM move=(4, 6) score=-102 nodes=1283 time=57.07ms | AB move=(4, 6) score=-102 nodes=1283 time=58.30ms same_move=True reduction=0.00%
+Depth 3: MM move=(5, 4) score=9816 nodes=56703 time=2539.76ms | AB move=(5, 4) score=9816 nodes=8958 time=371.76ms same_move=True reduction=84.20%
 
-  D=1... MM:      64n (2ms) AB:      50n (1ms) ↓21.9% ✓
-  D=2... MM:     704n (35ms) AB:     165n (8ms) ↓76.6% ✓
-  D=3... MM:   12160n (652ms) AB:     817n (47ms) ↓93.3% ✓
-  D=4... MM:  181984n (9932ms) AB:    2409n (177ms) ↓98.7% ✓
+========================================================================
+State 2: Mid Game | official=True
+Balanced middle-game position without an immediate win.
+Expected: AI should balance offense and defense.
+------------------------------------------------------------------------
+    0  1  2  3  4  5  6  7  8 
+   ---------------------------
+ 0 | .  .  .  .  .  .  .  .  . |
+ 1 | .  .  .  .  .  .  .  .  . |
+ 2 | .  .  .  X  .  .  .  .  . |
+ 3 | .  .  X  O  O  .  .  .  . |
+ 4 | .  .  .  O  X  X  .  .  . |
+ 5 | .  .  .  X  .  O  .  .  . |
+ 6 | .  .  .  .  X  .  O  .  . |
+ 7 | .  .  .  .  .  .  .  .  . |
+ 8 | .  .  .  .  .  .  .  .  . |
+   ---------------------------
+------------------------------------------------------------------------
+Depth 1: MM move=(2, 5) score=19303 nodes=58 time=2.75ms | AB move=(2, 5) score=19303 nodes=58 time=2.72ms same_move=True reduction=0.00%
+Depth 2: MM move=(5, 2) score=-810 nodes=3455 time=164.72ms | AB move=(5, 2) score=-810 nodes=3455 time=165.04ms same_move=True reduction=0.00%
+Depth 3: MM move=(2, 5) score=10000000 nodes=203857 time=10312.55ms | AB move=(2, 5) score=10000000 nodes=26134 time=1171.41ms same_move=True reduction=87.18%
 
-============================================================
-  State 2: Mid Game
-  Mid game (~10 pieces). Both sides have chains, requires good tactics.
-  Expected: AI should either develop the O chain or block the X threat.
-============================================================
-<game.board.Board object at 0x1004e3230>
+========================================================================
+State 3: AI Winning Threat | official=True
+AI has a direct winning move available.
+Expected: AI must finish the 4-in-a-row immediately.
+------------------------------------------------------------------------
+    0  1  2  3  4  5  6  7  8 
+   ---------------------------
+ 0 | .  .  .  .  .  .  .  .  . |
+ 1 | .  .  .  .  .  .  .  .  . |
+ 2 | .  .  .  .  .  .  .  .  . |
+ 3 | .  .  .  X  X  .  .  .  . |
+ 4 | .  .  .  O  O  O  .  .  . |
+ 5 | .  .  .  .  X  .  .  .  . |
+ 6 | .  .  .  .  .  .  .  .  . |
+ 7 | .  .  .  .  .  .  .  .  . |
+ 8 | .  .  .  .  .  .  .  .  . |
+   ---------------------------
+------------------------------------------------------------------------
+Depth 1: MM move=(4, 6) score=10000000 nodes=40 time=1.84ms | AB move=(4, 6) score=10000000 nodes=40 time=1.80ms same_move=True reduction=0.00%
+Depth 2: MM move=(4, 6) score=10000001 nodes=1763 time=81.18ms | AB move=(4, 6) score=10000001 nodes=1763 time=80.79ms same_move=True reduction=0.00%
+Depth 3: MM move=(4, 6) score=10000002 nodes=86405 time=3918.48ms | AB move=(4, 6) score=10000002 nodes=5286 time=136.88ms same_move=True reduction=93.88%
 
-  D=1... MM:     112n (3ms) AB:      50n (1ms) ↓55.4% ✓
-  D=2... MM:    1192n (113ms) AB:      50n (1ms) ↓95.8% ✗
-  D=3... MM:   18404n (998ms) AB:      50n (1ms) ↓99.7% ✗
-  D=4... MM:  240074n (12861ms) AB:      50n (1ms) ↓100.0% ✗
+========================================================================
+State 4: Must Block | official=True
+Human player threatens an immediate diagonal win.
+Expected: AI must block at (5,5) to stop the diagonal threat.
+------------------------------------------------------------------------
+    0  1  2  3  4  5  6  7  8 
+   ---------------------------
+ 0 | .  .  .  .  .  .  .  .  . |
+ 1 | .  O  .  .  .  .  .  .  . |
+ 2 | .  .  X  .  .  .  .  .  . |
+ 3 | .  .  .  X  .  O  .  .  . |
+ 4 | .  .  .  .  X  .  .  .  . |
+ 5 | .  .  .  O  .  .  .  .  . |
+ 6 | .  .  .  .  .  O  .  .  . |
+ 7 | .  .  .  .  .  .  .  .  . |
+ 8 | .  .  .  .  .  .  .  .  . |
+   ---------------------------
+------------------------------------------------------------------------
+Depth 1: MM move=(5, 5) score=10524 nodes=56 time=2.58ms | AB move=(5, 5) score=10524 nodes=56 time=2.54ms same_move=True reduction=0.00%
+Depth 2: MM move=(5, 5) score=9 nodes=3283 time=149.39ms | AB move=(5, 5) score=9 nodes=3283 time=149.61ms same_move=True reduction=0.00%
+Depth 3: MM move=(5, 5) score=20321 nodes=190309 time=9417.27ms | AB move=(5, 5) score=20321 nodes=14543 time=664.28ms same_move=True reduction=92.36%
 
-============================================================
-  State 3: AI Winning Threat
-  AI has 3 consecutive O pieces horizontally. Must strike for the win.
-  Expected: AI must play at (4,6) or (4,2) to complete 4-in-a-row and win.
-============================================================
-<game.board.Board object at 0x100509130>
+========================================================================
+State 5: Both Attacking | official=True
+Both players have developing threats and no immediate win.
+Expected: AI should weigh attack versus defense.
+------------------------------------------------------------------------
+    0  1  2  3  4  5  6  7  8 
+   ---------------------------
+ 0 | .  .  .  .  .  .  .  .  . |
+ 1 | .  .  .  .  .  .  .  .  . |
+ 2 | .  .  .  .  O  .  .  .  . |
+ 3 | .  .  .  O  X  .  .  .  . |
+ 4 | .  .  .  .  X  .  .  .  . |
+ 5 | .  .  X  .  .  O  .  .  . |
+ 6 | .  .  .  .  .  .  .  .  . |
+ 7 | .  .  .  .  .  .  .  .  . |
+ 8 | .  .  .  .  .  .  .  .  . |
+   ---------------------------
+------------------------------------------------------------------------
+Depth 1: MM move=(4, 2) score=19914 nodes=51 time=2.53ms | AB move=(4, 2) score=19914 nodes=51 time=2.58ms same_move=True reduction=0.00%
+Depth 2: MM move=(4, 2) score=-200 nodes=2788 time=145.50ms | AB move=(4, 2) score=-200 nodes=2788 time=133.78ms same_move=True reduction=0.00%
+Depth 3: MM move=(4, 2) score=10000000 nodes=155477 time=7306.78ms | AB move=(4, 2) score=10000000 nodes=14046 time=604.88ms same_move=True reduction=90.97%
 
-  D=1... MM:      80n (2ms) AB:      50n (1ms) ↓37.5% ✓
-  D=2... MM:     840n (44ms) AB:      50n (1ms) ↓94.0% ✓
-  D=3... MM:   14444n (753ms) AB:      50n (1ms) ↓99.7% ✓
-  D=4... MM:  194830n (10968ms) AB:      50n (1ms) ↓100.0% ✓
-
-============================================================
-  State 4: Must Block
-  Player X has an open 3-in-a-row diagonally. AI must block to survive.
-  Expected: AI must block at (5,5) or (1,1) to prevent X from winning.
-============================================================
-<game.board.Board object at 0x1005090a0>
-
-  D=1... MM:     114n (3ms) AB:      50n (1ms) ↓56.1% ✓
-  D=2... MM:    1254n (66ms) AB:     134n (8ms) ↓89.3% ✓
-  D=3... MM:   19420n (1192ms) AB:     134n (8ms) ↓99.3% ✓
-  D=4... MM:  281303n (15479ms) AB:     134n (8ms) ↓100.0% ✓
-
-============================================================
-  State 5: Both Attacking
-  Both sides have threats. AI must carefully balance offense and defense.
-  Expected: AI needs to calculate whether its offensive sequence is faster than X's.
-============================================================
-<game.board.Board object at 0x100509670>
-
-  D=1... MM:     102n (3ms) AB:      50n (1ms) ↓51.0% ✓
-  D=2... MM:    1122n (61ms) AB:     135n (8ms) ↓88.0% ✓
-  D=3... MM:   19380n (1102ms) AB:     611n (40ms) ↓96.8% ✓
-  D=4... MM:  288357n (16562ms) AB:     611n (40ms) ↓99.8% ✓
-
-============================================================
-  State 6: Dense Board
-  Crowded board (~18 pieces). The algorithm must explore multiple deep branches.
-  Expected: Complex situation requiring deep analysis and heavy pruning.
-============================================================
-<game.board.Board object at 0x100509220>
-
-  D=1... MM:     108n (3ms) AB:      50n (1ms) ↓53.7% ✓
-  D=2... MM:    1108n (50ms) AB:      50n (1ms) ↓95.5% ✓
-  D=3... MM:   13128n (673ms) AB:      50n (1ms) ↓99.6% ✓
-  D=4... MM:  139746n (6770ms) AB:      50n (1ms) ↓100.0% ✓
-
-======================================================================
-  Legend:
-  n   : Nodes Explored (Number of board states analyzed)
-  ms  : Execution time in milliseconds
-  ↓%  : Node reduction percentage (Efficiency of Alpha-Beta pruning)
-  ✓/✗: Indicates if Alpha-Beta chose the same move as Minimax.
-       (✗ is acceptable if multiple moves share the same maximum score)
-======================================================================
+========================================================================
+State 6: Dense Search | official=True
+Crowded board with many legal continuations but no forced win in one move.
+Expected: Both algorithms should search several tactical branches.
+------------------------------------------------------------------------
+    0  1  2  3  4  5  6  7  8 
+   ---------------------------
+ 0 | .  .  .  .  .  .  .  .  . |
+ 1 | .  .  .  .  O  X  O  X  . |
+ 2 | .  X  O  .  X  .  .  X  . |
+ 3 | .  O  X  .  .  O  .  .  . |
+ 4 | .  .  .  .  O  .  X  O  . |
+ 5 | .  .  .  .  .  X  .  .  . |
+ 6 | .  .  .  O  .  .  .  .  . |
+ 7 | .  .  .  .  .  X  .  O  . |
+ 8 | .  .  .  .  .  .  .  .  . |
+   ---------------------------
+------------------------------------------------------------------------
+Depth 1: MM move=(5, 3) score=20022 nodes=60 time=3.03ms | AB move=(5, 3) score=20022 nodes=60 time=3.09ms same_move=True reduction=0.00%
+Depth 2: MM move=(5, 3) score=-9884 nodes=3627 time=187.16ms | AB move=(5, 3) score=-9884 nodes=3627 time=181.12ms same_move=True reduction=0.00%
+Depth 3: MM move=(5, 3) score=10000000 nodes=213546 time=11233.29ms | AB move=(5, 3) score=10000000 nodes=29564 time=1371.00ms same_move=True reduction=86.16%

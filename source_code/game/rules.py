@@ -1,37 +1,25 @@
 """
-Rules module - Gomoku rule validation logic.
+Rule helpers for deciding wins, draws, and highlight information.
 
-Checks for win conditions across 4 directions:
-  - Horizontal: (0, 1)
-  - Vertical: (1, 0)
-  - Main Diagonal: (1, 1)
-  - Anti-Diagonal: (1, -1)
-
-Win condition: 4 consecutive pieces in any direction.
-No double-open-ended strict rules apply.
+The game uses a simple 4-in-a-row rule set on a 9x9 board and does not
+apply any special blocking constraints.
 """
 
 from .board import EMPTY, PLAYER_X, PLAYER_O, WIN_COUNT
 
-# 4 directional vectors: (delta_row, delta_col)
 DIRECTIONS = [
-    (0, 1),   # Horizontal
-    (1, 0),   # Vertical
-    (1, 1),   # Main Diagonal
-    (1, -1),  # Anti-Diagonal
+    (0, 1),
+    (1, 0),
+    (1, 1),
+    (1, -1),
 ]
 
 
 def count_consecutive(board, row, col, dr, dc, player):
-    """
-    Counts consecutive pieces of a specific player in a given direction.
-    Does not include the starting cell (row, col).
-    """
+    """Count matching stones from a start cell while walking in one direction."""
     count = 0
     r, c = row + dr, col + dc
-    while (0 <= r < board.size and 
-           0 <= c < board.size and 
-           board.grid[r][c] == player):
+    while 0 <= r < board.size and 0 <= c < board.size and board.grid[r][c] == player:
         count += 1
         r += dr
         c += dc
@@ -39,89 +27,62 @@ def count_consecutive(board, row, col, dr, dc, player):
 
 
 def check_win(board, row, col, player):
-    """
-    Checks if placing a piece at (row, col) results in a win.
-    Counts pieces in both the forward and backward directions.
-    """
+    """Check whether the stone at ``(row, col)`` completes a winning line."""
     for dr, dc in DIRECTIONS:
         count_forward = count_consecutive(board, row, col, dr, dc, player)
         count_backward = count_consecutive(board, row, col, -dr, -dc, player)
-        
-        # Total pieces = forward + backward + 1 (the placed piece)
+
+        # Add the played stone itself to the total line length.
         if count_forward + count_backward + 1 >= WIN_COUNT:
             return True
     return False
 
 
 def check_win_full(board, player):
-    """
-    Scans the entire board to check if the specified player has won.
-    Useful for validating loaded test states.
-    """
-    for r in range(board.size):
-        for c in range(board.size):
-            if board.grid[r][c] == player:
-                if check_win(board, r, c, player):
-                    return True
+    """Scan the whole board for a winner when no last move is available."""
+    for row in range(board.size):
+        for col in range(board.size):
+            if board.grid[row][col] == player and check_win(board, row, col, player):
+                return True
     return False
 
 
 def get_winning_cells(board, row, col, player):
-    """
-    Returns a list of cell coordinates that make up the winning line.
-    Used for UI highlighting.
-    """
+    """Return the coordinates of the winning line for GUI highlighting."""
     for dr, dc in DIRECTIONS:
         cells = [(row, col)]
-        
-        # Forward count
+
         r, c = row + dr, col + dc
-        while (0 <= r < board.size and 
-               0 <= c < board.size and 
-               board.grid[r][c] == player):
+        while 0 <= r < board.size and 0 <= c < board.size and board.grid[r][c] == player:
             cells.append((r, c))
             r += dr
             c += dc
-            
-        # Backward count
+
         r, c = row - dr, col - dc
-        while (0 <= r < board.size and 
-               0 <= c < board.size and 
-               board.grid[r][c] == player):
+        while 0 <= r < board.size and 0 <= c < board.size and board.grid[r][c] == player:
             cells.append((r, c))
             r -= dr
             c -= dc
-            
+
         if len(cells) >= WIN_COUNT:
             return cells
-            
+
     return []
 
 
 def check_game_over(board, last_row=None, last_col=None):
-    """
-    Checks the termination state of the game.
-    
-    Returns:
-        Tuple (is_game_over, winner):
-          - (True, PLAYER_X): X wins
-          - (True, PLAYER_O): O wins
-          - (True, EMPTY): Draw (board is full)
-          - (False, None): Game continues
-    """
-    # Optimized check using the last played move
+    """Return ``(is_game_over, winner)`` using fast last-move checks when possible."""
     if last_row is not None and last_col is not None:
         player = board.grid[last_row][last_col]
         if player != EMPTY and check_win(board, last_row, last_col, player):
             return True, player
     else:
-        # Full board scan fallback
+        # This slower path is mainly used when validating loaded test states.
         if check_win_full(board, PLAYER_X):
             return True, PLAYER_X
         if check_win_full(board, PLAYER_O):
             return True, PLAYER_O
 
-    # Check for draw
     if board.is_full():
         return True, EMPTY
 

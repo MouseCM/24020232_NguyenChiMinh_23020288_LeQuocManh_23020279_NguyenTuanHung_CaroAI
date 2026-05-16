@@ -1,0 +1,37 @@
+state_id,state_name,official,description,depth,algorithm,profile,best_move,best_score,nodes_explored,time_ms,depth_requested,depth_reached,pruned,tt_hits,same_move_as_minimax,node_reduction_pct
+opening,State 1: Opening,True,Early game with only two stones on the board.,1,Minimax,standard,"(5, 4)",316,32,1.61,1,1,0,0,True,0.0
+opening,State 1: Opening,True,Early game with only two stones on the board.,1,Alpha-Beta,standard,"(5, 4)",316,32,1.43,1,1,0,0,True,0.0
+opening,State 1: Opening,True,Early game with only two stones on the board.,2,Minimax,standard,"(4, 6)",-102,1283,57.07,2,2,0,0,True,0.0
+opening,State 1: Opening,True,Early game with only two stones on the board.,2,Alpha-Beta,standard,"(4, 6)",-102,1283,58.3,2,2,0,0,True,0.0
+opening,State 1: Opening,True,Early game with only two stones on the board.,3,Minimax,standard,"(5, 4)",9816,56703,2539.76,3,3,0,0,True,0.0
+opening,State 1: Opening,True,Early game with only two stones on the board.,3,Alpha-Beta,standard,"(5, 4)",9816,8958,371.76,3,3,1174,0,True,84.2
+midgame,State 2: Mid Game,True,Balanced middle-game position without an immediate win.,1,Minimax,standard,"(2, 5)",19303,58,2.75,1,1,0,0,True,0.0
+midgame,State 2: Mid Game,True,Balanced middle-game position without an immediate win.,1,Alpha-Beta,standard,"(2, 5)",19303,58,2.72,1,1,0,0,True,0.0
+midgame,State 2: Mid Game,True,Balanced middle-game position without an immediate win.,2,Minimax,standard,"(5, 2)",-810,3455,164.72,2,2,0,0,True,0.0
+midgame,State 2: Mid Game,True,Balanced middle-game position without an immediate win.,2,Alpha-Beta,standard,"(5, 2)",-810,3455,165.04,2,2,0,0,True,0.0
+midgame,State 2: Mid Game,True,Balanced middle-game position without an immediate win.,3,Minimax,standard,"(2, 5)",10000000,203857,10312.55,3,3,0,0,True,0.0
+midgame,State 2: Mid Game,True,Balanced middle-game position without an immediate win.,3,Alpha-Beta,standard,"(2, 5)",10000000,26134,1171.41,3,3,3249,0,True,87.18
+ai_win_now,State 3: AI Winning Threat,True,AI has a direct winning move available.,1,Minimax,standard,"(4, 6)",10000000,40,1.84,1,1,0,0,True,0.0
+ai_win_now,State 3: AI Winning Threat,True,AI has a direct winning move available.,1,Alpha-Beta,standard,"(4, 6)",10000000,40,1.8,1,1,0,0,True,0.0
+ai_win_now,State 3: AI Winning Threat,True,AI has a direct winning move available.,2,Minimax,standard,"(4, 6)",10000001,1763,81.18,2,2,0,0,True,0.0
+ai_win_now,State 3: AI Winning Threat,True,AI has a direct winning move available.,2,Alpha-Beta,standard,"(4, 6)",10000001,1763,80.79,2,2,0,0,True,0.0
+ai_win_now,State 3: AI Winning Threat,True,AI has a direct winning move available.,3,Minimax,standard,"(4, 6)",10000002,86405,3918.48,3,3,0,0,True,0.0
+ai_win_now,State 3: AI Winning Threat,True,AI has a direct winning move available.,3,Alpha-Beta,standard,"(4, 6)",10000002,5286,136.88,3,3,1685,0,True,93.88
+must_block,State 4: Must Block,True,Human player threatens an immediate diagonal win.,1,Minimax,standard,"(5, 5)",10524,56,2.58,1,1,0,0,True,0.0
+must_block,State 4: Must Block,True,Human player threatens an immediate diagonal win.,1,Alpha-Beta,standard,"(5, 5)",10524,56,2.54,1,1,0,0,True,0.0
+must_block,State 4: Must Block,True,Human player threatens an immediate diagonal win.,2,Minimax,standard,"(5, 5)",9,3283,149.39,2,2,0,0,True,0.0
+must_block,State 4: Must Block,True,Human player threatens an immediate diagonal win.,2,Alpha-Beta,standard,"(5, 5)",9,3283,149.61,2,2,0,0,True,0.0
+must_block,State 4: Must Block,True,Human player threatens an immediate diagonal win.,3,Minimax,standard,"(5, 5)",20321,190309,9417.27,3,3,0,0,True,0.0
+must_block,State 4: Must Block,True,Human player threatens an immediate diagonal win.,3,Alpha-Beta,standard,"(5, 5)",20321,14543,664.28,3,3,3060,0,True,92.36
+both_attack,State 5: Both Attacking,True,Both players have developing threats and no immediate win.,1,Minimax,standard,"(4, 2)",19914,51,2.53,1,1,0,0,True,0.0
+both_attack,State 5: Both Attacking,True,Both players have developing threats and no immediate win.,1,Alpha-Beta,standard,"(4, 2)",19914,51,2.58,1,1,0,0,True,0.0
+both_attack,State 5: Both Attacking,True,Both players have developing threats and no immediate win.,2,Minimax,standard,"(4, 2)",-200,2788,145.5,2,2,0,0,True,0.0
+both_attack,State 5: Both Attacking,True,Both players have developing threats and no immediate win.,2,Alpha-Beta,standard,"(4, 2)",-200,2788,133.78,2,2,0,0,True,0.0
+both_attack,State 5: Both Attacking,True,Both players have developing threats and no immediate win.,3,Minimax,standard,"(4, 2)",10000000,155477,7306.78,3,3,0,0,True,0.0
+both_attack,State 5: Both Attacking,True,Both players have developing threats and no immediate win.,3,Alpha-Beta,standard,"(4, 2)",10000000,14046,604.88,3,3,2637,0,True,90.97
+dense_search,State 6: Dense Search,True,Crowded board with many legal continuations but no forced win in one move.,1,Minimax,standard,"(5, 3)",20022,60,3.03,1,1,0,0,True,0.0
+dense_search,State 6: Dense Search,True,Crowded board with many legal continuations but no forced win in one move.,1,Alpha-Beta,standard,"(5, 3)",20022,60,3.09,1,1,0,0,True,0.0
+dense_search,State 6: Dense Search,True,Crowded board with many legal continuations but no forced win in one move.,2,Minimax,standard,"(5, 3)",-9884,3627,187.16,2,2,0,0,True,0.0
+dense_search,State 6: Dense Search,True,Crowded board with many legal continuations but no forced win in one move.,2,Alpha-Beta,standard,"(5, 3)",-9884,3627,181.12,2,2,0,0,True,0.0
+dense_search,State 6: Dense Search,True,Crowded board with many legal continuations but no forced win in one move.,3,Minimax,standard,"(5, 3)",10000000,213546,11233.29,3,3,0,0,True,0.0
+dense_search,State 6: Dense Search,True,Crowded board with many legal continuations but no forced win in one move.,3,Alpha-Beta,standard,"(5, 3)",10000000,29564,1371.0,3,3,3378,0,True,86.16
