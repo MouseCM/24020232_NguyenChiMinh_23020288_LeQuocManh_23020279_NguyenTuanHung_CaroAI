@@ -12,10 +12,10 @@ Repository: [24020232_NguyenChiMinh_23020288_LeQuocManh_23020279_NguyenTuanHung_
 
 ## Project Overview
 
-This project is a 9x9 Caro game where a human plays against the computer.
+This project is a configurable Caro game featuring Human vs AI and AI vs AI gameplay. The board size is dynamically resizable ranging from 9x9 to 15x15.
 
-- Human player: `X`
-- AI player: `O`
+- Player X: `X`
+- Player O (or AI): `O`
 - Empty cell: `.`
 - Winning condition: 4 consecutive pieces horizontally, vertically, or diagonally
 - Double-ended blocking rules are not enforced
@@ -86,25 +86,36 @@ The default benchmark depths are `1,2,3` to keep the baseline Minimax runtime re
 
 ## GUI Controls
 
+The modern UI features a comprehensive control panel and resizable layout to tweak your game dynamically.
+
 Mouse controls:
 
 - Left click on the board: place your piece
-- Left click on buttons: switch algorithm, search profile, starting side, depth, undo, or restart
+- Left click on buttons: 
+  - Select AI to configure (`Player X` or `Player O`)
+  - Switch algorithm (`Minimax` or `Alpha-Beta`)
+  - Change search profile (`Standard` or `Optimized`)
+  - Change game mode (`Human vs AI` or `AI vs AI`)
+  - Switch starting side (`Human First` or `AI First`)
+  - Set search depth (`1` to `6`)
+  - Adjust board size (`9x9`, `11x11`, `13x13`, `15x15`)
+  - Undo move or Restart match
 
 Keyboard shortcuts:
 
-- `1`: choose Minimax
-- `2`: choose Alpha-Beta
+- `1`: choose Minimax (for currently selected AI config target)
+- `2`: choose Alpha-Beta (for currently selected AI config target)
 - `3` to `8`: set search depth from 1 to 6
 - `S`: switch to the standard profile
 - `O`: switch to the optimized profile
-- `H`: start a new game with the human playing first
-- `A`: start a new game with the AI playing first
+- `H`: start a new game with Player X (Human) playing first
+- `A`: start a new game with Player O (AI) playing first
+- `B`: cycle through available board sizes (9, 11, 13, 15)
 - `U`: undo the latest turn
 - `R`: restart the current match
 - `Q`: quit
 
-The GUI uses English-only labels and now exposes both `standard` and `optimized` search modes directly in the control panel.
+The GUI supports dark mode out of the box and seamlessly adapts to window resizing. It natively exposes all configurations via the on-screen control panel.
 
 ## Folder Structure
 
@@ -155,7 +166,7 @@ The optimized profile is already implemented in the source code and can be selec
 
 ### Heuristic
 
-The current heuristic uses sliding windows of length 4 on the 9x9 board:
+The current heuristic uses sliding windows of length 4 on the game board (from 9x9 to 15x15):
 
 - add score for windows containing only `O`
 - subtract score for windows containing only `X`
