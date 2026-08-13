@@ -1,15 +1,5 @@
 # Caro AI
 
-## Team Information
-
-| Student ID | Full Name |
-| --- | --- |
-| 24020232 | Nguyen Chi Minh |
-| 23020288 | Le Quoc Manh |
-| 23020279 | Nguyen Tuan Hung |
-
-Repository: [24020232_NguyenChiMinh_23020288_LeQuocManh_23020279_NguyenTuanHung_CaroAI](https://github.com/MouseCM/24020232_NguyenChiMinh_23020288_LeQuocManh_23020279_NguyenTuanHung_CaroAI.git)
-
 ## Project Overview
 
 This project is a configurable Caro game featuring Human vs AI and AI vs AI gameplay. The board size is dynamically resizable ranging from 9x9 to 15x15.
